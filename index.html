@@ -151,8 +151,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function generateTable() {
     const percent = updateScore();
+
+    const dateText = today.toLocaleDateString('en-US',{
+      weekday:'long',year:'numeric',month:'long',day:'numeric'
+    });
+
     reportTitle.textContent = `Discipline Report (${dayTypeSelect.value})`;
-    reportScore.textContent = `Final Score: ${percent}%`;
+    reportScore.textContent = `Date: ${dateText} | Final Score: ${percent}%`;
 
     let html = `<table class="report-table"><thead><tr><th>Time</th><th>Task</th><th>Status</th></tr></thead><tbody>`;
     getActiveCheckboxes().forEach(cb => {
@@ -172,11 +177,16 @@ document.addEventListener("DOMContentLoaded", () => {
     const pdf = new jsPDF();
     const percent = updateScore();
 
+    const dateText = today.toLocaleDateString('en-US',{
+      weekday:'long',year:'numeric',month:'long',day:'numeric'
+    });
+
     pdf.setFontSize(18);
     pdf.text(`Discipline Report (${dayTypeSelect.value})`, 14, 18);
 
-    pdf.setFontSize(14);
-    pdf.text(`Final Score: ${percent}%`, 14, 26);
+    pdf.setFontSize(12);
+    pdf.text(`Date: ${dateText}`, 14, 25);
+    pdf.text(`Final Score: ${percent}%`, 14, 32);
 
     const body = [];
     getActiveCheckboxes().forEach(cb => {
@@ -191,7 +201,7 @@ document.addEventListener("DOMContentLoaded", () => {
     pdf.autoTable({
       head: [["Time", "Task", "Status"]],
       body,
-      startY: 34,
+      startY: 38,
       theme: "striped",
       headStyles: { fillColor: [74,144,226] }
     });
@@ -217,5 +227,5 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 </script>
 </body>
-  </html>
+</html>
 
