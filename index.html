@@ -50,26 +50,28 @@ h2{color:var(--primary);border-bottom:2px solid var(--primary);padding-bottom:5p
 <!-- LEAVE DAY -->
 <section id="leave-section" data-day="leave">
   <h2>🏖️ Leave Day</h2>
-  <div class="task"><input type="checkbox" id="ld1"><label for="ld1">4:00–4:30 ➜ Wake up & refresh</label></div>
-  <div class="task"><input type="checkbox" id="ld2"><label for="ld2">4:30–5:00 ➜ Clean & meditate</label></div>
-  <div class="task"><input type="checkbox" id="ld3"><label for="ld3">5:00–7:00 ➜ Set 1 (1 hr 20 min)</label></div>
-  <div class="task"><input type="checkbox" id="ld4"><label for="ld4">7:30–8:30 ➜ Set 2 (40 min)</label></div>
-  <div class="task"><input type="checkbox" id="ld5"><label for="ld5">10:00–11:00 ➜ Set 3 (40 min)</label></div>
-  <div class="task"><input type="checkbox" id="ld6"><label for="ld6">11:30–12:30 ➜ Set 4 (40 min)</label></div>
-  <div class="task"><input type="checkbox" id="ld7"><label for="ld7">1:00–2:00 ➜ Set 5 (40 min)</label></div>
-  <div class="task"><input type="checkbox" id="ld8"><label for="ld8">2:00–4:00 ➜ Sleep</label></div>
-  <div class="task"><input type="checkbox" id="ld9"><label for="ld9">4:00–5:00 ➜ Refresh</label></div>
-  <div class="task"><input type="checkbox" id="ld10"><label for="ld10">5:00–7:00 ➜ College study</label></div>
-  <div class="task"><input type="checkbox" id="ld11"><label for="ld11">8:00–9:00 ➜ Practice</label></div>
+
+  <div class="task"><input type="checkbox" id="ld1"><label for="ld1" data-time="4:00–4:30">Wake up & refresh</label></div>
+  <div class="task"><input type="checkbox" id="ld2"><label for="ld2" data-time="4:30–5:00">Clean & meditate</label></div>
+  <div class="task"><input type="checkbox" id="ld3"><label for="ld3" data-time="5:00–7:00">Set 1 (1 hr 20 min)</label></div>
+  <div class="task"><input type="checkbox" id="ld4"><label for="ld4" data-time="7:30–8:30">Set 2 (40 min)</label></div>
+  <div class="task"><input type="checkbox" id="ld5"><label for="ld5" data-time="10:00–11:00">Set 3 (40 min)</label></div>
+  <div class="task"><input type="checkbox" id="ld6"><label for="ld6" data-time="11:30–12:30">Set 4 (40 min)</label></div>
+  <div class="task"><input type="checkbox" id="ld7"><label for="ld7" data-time="1:00–2:00">Set 5 (40 min)</label></div>
+  <div class="task"><input type="checkbox" id="ld8"><label for="ld8" data-time="2:00–4:00">Sleep</label></div>
+  <div class="task"><input type="checkbox" id="ld9"><label for="ld9" data-time="4:00–5:00">Refresh</label></div>
+  <div class="task"><input type="checkbox" id="ld10"><label for="ld10" data-time="5:00–7:00">College study</label></div>
+  <div class="task"><input type="checkbox" id="ld11"><label for="ld11" data-time="8:00–9:00">Practice</label></div>
 </section>
 
 <!-- COLLEGE DAY -->
 <section id="college-section" data-day="college" style="display:none;">
   <h2>🏫 College Day</h2>
-  <div class="task"><input type="checkbox" id="cd1"><label for="cd1">4:00–4:30 ➜ Wake up & refresh</label></div>
-  <div class="task"><input type="checkbox" id="cd2"><label for="cd2">4:30–5:00 ➜ Clean & meditate</label></div>
-  <div class="task"><input type="checkbox" id="cd3"><label for="cd3">5:00–7:00 ➜ Set 1 (1 hr 30 min)</label></div>
-  <div class="task"><input type="checkbox" id="cd4"><label for="cd4">7:00–9:00 pm ➜ Set 2 (40 min)</label></div>
+
+  <div class="task"><input type="checkbox" id="cd1"><label for="cd1" data-time="4:00–4:30">Wake up & refresh</label></div>
+  <div class="task"><input type="checkbox" id="cd2"><label for="cd2" data-time="4:30–5:00">Clean & meditate</label></div>
+  <div class="task"><input type="checkbox" id="cd3"><label for="cd3" data-time="5:00–7:00">Set 1 (1 hr 30 min)</label></div>
+  <div class="task"><input type="checkbox" id="cd4"><label for="cd4" data-time="7:00–9:00 pm">Set 2 (40 min)</label></div>
 </section>
 
 <div class="score-container">
@@ -111,8 +113,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const todayDisplay = today.toDateString();
 
   function getActiveCheckboxes() {
-    const active = dayTypeSelect.value;
-    return sections[active].querySelectorAll("input[type='checkbox']");
+    return sections[dayTypeSelect.value].querySelectorAll("input[type='checkbox']");
   }
 
   function storageKey() {
@@ -150,14 +151,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function generateTable() {
     const percent = updateScore();
-    const options = { weekday:'long', year:'numeric', month:'long', day:'numeric' };
-    reportTitle.textContent = `Discipline Report (${dayTypeSelect.options[dayTypeSelect.selectedIndex].text})`;
+    reportTitle.textContent = `Discipline Report (${dayTypeSelect.value})`;
     reportScore.textContent = `Final Score: ${percent}%`;
 
-    let html = `<table class="report-table"><thead><tr><th>Task</th><th>Status</th></tr></thead><tbody>`;
+    let html = `<table class="report-table"><thead><tr><th>Time</th><th>Task</th><th>Status</th></tr></thead><tbody>`;
     getActiveCheckboxes().forEach(cb => {
-      const label = document.querySelector(`label[for='${cb.id}']`).textContent;
-      html += `<tr><td>${label}</td><td>${cb.checked ? "Completed" : "Missed"}</td></tr>`;
+      const label = document.querySelector("label[for='"+cb.id+"']");
+      html += `<tr>
+        <td>${label.getAttribute("data-time")}</td>
+        <td>${label.textContent}</td>
+        <td>${cb.checked ? "Completed" : "Missed"}</td>
+      </tr>`;
     });
     html += `</tbody></table>`;
     exportOutput.innerHTML = html;
@@ -167,18 +171,31 @@ document.addEventListener("DOMContentLoaded", () => {
   function downloadPDF() {
     const pdf = new jsPDF();
     const percent = updateScore();
+
     pdf.setFontSize(18);
     pdf.text(`Discipline Report (${dayTypeSelect.value})`, 14, 18);
+
     pdf.setFontSize(14);
     pdf.text(`Final Score: ${percent}%`, 14, 26);
 
     const body = [];
     getActiveCheckboxes().forEach(cb => {
-      const label = document.querySelector(`label[for='${cb.id}']`).textContent;
-      body.push([label, cb.checked ? "Yes" : "No"]);
+      const label = document.querySelector(`label[for='${cb.id}']`);
+      body.push([
+        label.getAttribute("data-time") || "",
+        label.textContent.trim(),
+        cb.checked ? "Yes" : "No"
+      ]);
     });
 
-    pdf.autoTable({ head:[["Task","Status"]], body, startY:34, theme:"striped" });
+    pdf.autoTable({
+      head: [["Time", "Task", "Status"]],
+      body,
+      startY: 34,
+      theme: "striped",
+      headStyles: { fillColor: [74,144,226] }
+    });
+
     pdf.save(`Discipline-${dayTypeSelect.value}-${todayFilename}.pdf`);
   }
 
@@ -200,4 +217,5 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 </script>
 </body>
-</html>
+  </html>
+
