@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Discipline Tracker</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+<style>
+:root{
+  --bg:#f4f7f6;--card:#fff;--text:#333;--primary:#4a90e2;
+  --secondary:#7d8e9e;--border:#e0e0e0;--success:#27ae60;--danger:#e74c3c;
+}
+body{font-family:system-ui,Arial;margin:0;padding:20px;background:var(--bg);color:var(--text);line-height:1.6;}
+.container{max-width:800px;margin:auto;background:var(--card);padding:20px 30px;border-radius:12px;box-shadow:0 4px 15px rgba(0,0,0,.08);}
+header{text-align:center;border-bottom:1px solid var(--border);padding-bottom:15px;margin-bottom:20px;}
+h1{margin:0;color:var(--primary);}
+h2{color:var(--primary);border-bottom:2px solid var(--primary);padding-bottom:5px;display:inline-block;margin-top:25px;}
+.task{display:flex;align-items:center;margin:8px 0;padding:6px;border-radius:6px;}
+.task input{margin-right:10px;width:1.3em;height:1.3em;cursor:pointer;}
+.task label{flex:1;cursor:pointer;}
+.task input:checked+label{text-decoration:line-through;color:var(--secondary);}
+.selector{margin:10px 0;}
+.score-container{margin-top:25px;padding:15px;text-align:center;background:#f9f9f9;border-radius:8px;border:1px solid var(--border);}
+.score{font-weight:bold;font-size:20px;color:var(--success);}
+.action-button{display:inline-block;margin:8px 4px;padding:9px 14px;font-weight:bold;color:#fff;border:none;border-radius:8px;cursor:pointer;}
+#resetBtn{background:var(--danger);}#exportBtn{background:var(--primary);}#downloadPdfBtn{background:var(--success);}
+#export-area{margin-top:15px;padding:15px;border:1px dashed var(--border);display:none;}
+.report-table{width:100%;border-collapse:collapse;margin-top:15px;}
+.report-table th,.report-table td{padding:10px;border:1px solid var(--border);}
+.report-table thead tr{background:var(--primary);color:#fff;}
+</style>
+</head>
+
+<body>
+<div class="container">
+<header>
+  <h1>✅ Discipline Tracker</h1>
+  <div class="selector">
+    <strong>Select day:</strong>
+    <select id="dayType">
+      <option value="leave">Leave Day</option>
+      <option value="college">College Day</option>
+    </select>
+  </div>
+</header>
+
+<!-- LEAVE DAY -->
+<section id="leave-section" data-day="leave">
+  <h2>🏖️ Leave Day</h2>
+  <div class="task"><input type="checkbox" id="ld1"><label for="ld1">4:00–4:30 ➜ Wake up & refresh</label></div>
+  <div class="task"><input type="checkbox" id="ld2"><label for="ld2">4:30–5:00 ➜ Clean & meditate</label></div>
+  <div class="task"><input type="checkbox" id="ld3"><label for="ld3">5:00–7:00 ➜ Set 1 (1 hr 20 min)</label></div>
+  <div class="task"><input type="checkbox" id="ld4"><label for="ld4">7:30–8:30 ➜ Set 2 (40 min)</label></div>
+  <div class="task"><input type="checkbox" id="ld5"><label for="ld5">10:00–11:00 ➜ Set 3 (40 min)</label></div>
+  <div class="task"><input type="checkbox" id="ld6"><label for="ld6">11:30–12:30 ➜ Set 4 (40 min)</label></div>
+  <div class="task"><input type="checkbox" id="ld7"><label for="ld7">1:00–2:00 ➜ Set 5 (40 min)</label></div>
+  <div class="task"><input type="checkbox" id="ld8"><label for="ld8">2:00–4:00 ➜ Sleep</label></div>
+  <div class="task"><input type="checkbox" id="ld9"><label for="ld9">4:00–5:00 ➜ Refresh</label></div>
+  <div class="task"><input type="checkbox" id="ld10"><label for="ld10">5:00–7:00 ➜ College study</label></div>
+  <div class="task"><input type="checkbox" id="ld11"><label for="ld11">8:00–9:00 ➜ Practice</label></div>
+</section>
+
+<!-- COLLEGE DAY -->
+<section id="college-section" data-day="college" style="display:none;">
+  <h2>🏫 College Day</h2>
+  <div class="task"><input type="checkbox" id="cd1"><label for="cd1">4:00–4:30 ➜ Wake up & refresh</label></div>
+  <div class="task"><input type="checkbox" id="cd2"><label for="cd2">4:30–5:00 ➜ Clean & meditate</label></div>
+  <div class="task"><input type="checkbox" id="cd3"><label for="cd3">5:00–7:00 ➜ Set 1 (1 hr 30 min)</label></div>
+  <div class="task"><input type="checkbox" id="cd4"><label for="cd4">7:00–9:00 pm ➜ Set 2 (40 min)</label></div>
+</section>
+
+<div class="score-container">
+  <div class="score" id="score">📊 Discipline Score: 0%</div>
+  <button class="action-button" id="exportBtn">Finish Day & Export</button>
+  <button class="action-button" id="resetBtn">Reset for New Day</button>
+</div>
+
+<div id="export-area">
+  <h3 id="report-title"></h3>
+  <h4 id="report-score"></h4>
+  <div id="export-output"></div>
+  <button class="action-button" id="downloadPdfBtn">⬇️ Download PDF</button>
+</div>
+</div>
+
+<script>
+const { jsPDF } = window.jspdf;
+
+document.addEventListener("DOMContentLoaded", () => {
+
+  const dayTypeSelect = document.getElementById("dayType");
+  const sections = {
+    leave: document.getElementById("leave-section"),
+    college: document.getElementById("college-section")
+  };
+
+  const scoreDisplay = document.getElementById("score");
+  const exportBtn = document.getElementById("exportBtn");
+  const resetBtn = document.getElementById("resetBtn");
+  const exportArea = document.getElementById("export-area");
+  const exportOutput = document.getElementById("export-output");
+  const reportTitle = document.getElementById("report-title");
+  const reportScore = document.getElementById("report-score");
+  const downloadPdfButton = document.getElementById("downloadPdfBtn");
+
+  const today = new Date();
+  const todayFilename = today.toLocaleDateString('en-CA');
+  const todayDisplay = today.toDateString();
+
+  function getActiveCheckboxes() {
+    const active = dayTypeSelect.value;
+    return sections[active].querySelectorAll("input[type='checkbox']");
+  }
+
+  function storageKey() {
+    return `discipline_${dayTypeSelect.value}_${todayDisplay}`;
+  }
+
+  function saveState() {
+    const state = {};
+    getActiveCheckboxes().forEach(cb => state[cb.id] = cb.checked);
+    localStorage.setItem(storageKey(), JSON.stringify(state));
+  }
+
+  function loadState() {
+    const saved = JSON.parse(localStorage.getItem(storageKey()));
+    if (!saved) return;
+    getActiveCheckboxes().forEach(cb => cb.checked = !!saved[cb.id]);
+  }
+
+  function updateScore() {
+    const boxes = getActiveCheckboxes();
+    const checked = [...boxes].filter(cb => cb.checked).length;
+    const percent = boxes.length ? Math.round((checked / boxes.length) * 100) : 0;
+    scoreDisplay.textContent = `📊 Discipline Score: ${percent}%`;
+    saveState();
+    return percent;
+  }
+
+  function switchDay() {
+    Object.values(sections).forEach(s => s.style.display = "none");
+    sections[dayTypeSelect.value].style.display = "block";
+    loadState();
+    updateScore();
+    exportArea.style.display = "none";
+  }
+
+  function generateTable() {
+    const percent = updateScore();
+    const options = { weekday:'long', year:'numeric', month:'long', day:'numeric' };
+    reportTitle.textContent = `Discipline Report (${dayTypeSelect.options[dayTypeSelect.selectedIndex].text})`;
+    reportScore.textContent = `Final Score: ${percent}%`;
+
+    let html = `<table class="report-table"><thead><tr><th>Task</th><th>Status</th></tr></thead><tbody>`;
+    getActiveCheckboxes().forEach(cb => {
+      const label = document.querySelector(`label[for='${cb.id}']`).textContent;
+      html += `<tr><td>${label}</td><td>${cb.checked ? "Completed" : "Missed"}</td></tr>`;
+    });
+    html += `</tbody></table>`;
+    exportOutput.innerHTML = html;
+    exportArea.style.display = "block";
+  }
+
+  function downloadPDF() {
+    const pdf = new jsPDF();
+    const percent = updateScore();
+    pdf.setFontSize(18);
+    pdf.text(`Discipline Report (${dayTypeSelect.value})`, 14, 18);
+    pdf.setFontSize(14);
+    pdf.text(`Final Score: ${percent}%`, 14, 26);
+
+    const body = [];
+    getActiveCheckboxes().forEach(cb => {
+      const label = document.querySelector(`label[for='${cb.id}']`).textContent;
+      body.push([label, cb.checked ? "Yes" : "No"]);
+    });
+
+    pdf.autoTable({ head:[["Task","Status"]], body, startY:34, theme:"striped" });
+    pdf.save(`Discipline-${dayTypeSelect.value}-${todayFilename}.pdf`);
+  }
+
+  dayTypeSelect.addEventListener("change", switchDay);
+  document.addEventListener("change", e => { if(e.target.type==="checkbox") updateScore(); });
+
+  exportBtn.addEventListener("click", generateTable);
+  downloadPdfButton.addEventListener("click", downloadPDF);
+
+  resetBtn.addEventListener("click", () => {
+    if(confirm("Reset all tasks for today?")){
+      getActiveCheckboxes().forEach(cb => cb.checked = false);
+      updateScore();
+      exportArea.style.display = "none";
+    }
+  });
+
+  switchDay();
+});
+</script>
+</body>
+</html>
